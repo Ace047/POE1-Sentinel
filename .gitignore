@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+.eggs/
+*.egg
+
+# Build artifacts (keep build scripts, ignore compiled output)
+dist/
+build/POE1Sentinel/
+build/POE1FlaskBot/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Augment skill (local AI agent docs, not for public repo)
+.augment/
+
+# Config (contains personal settings)
+config.json
+
+# Tesseract portable (users download separately)
+tesseract-portable/
+
+# Logs
+*.log
+
+# Temp commit message file
+commit_msg.txt
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Virtual environment
+venv/
+env/
+.env
