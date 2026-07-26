@@ -5,7 +5,7 @@
 ; PC; without it that one feature degrades gracefully.
 
 #define MyAppName "POE1 Sentinel"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.0.1"
 #define MyAppPublisher "Ace047"
 #define MyAppExeName "POE1Sentinel.exe"
 

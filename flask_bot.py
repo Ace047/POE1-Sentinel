@@ -145,8 +145,10 @@ class StructureReader:
 
         # InGameState -> IngameData
         DATA_OFFSET = 0x218
-        # IngameData -> local player entity
-        LOCAL_PLAYER = 0x8E8
+        # IngameData -> local player entity. Re-derived 2026-07-25 after the
+        # league patch shifted this field 0x8E8 -> 0x970 (DATA_OFFSET,
+        # COMPONENT_LIST, and the Life field offsets were unaffected).
+        LOCAL_PLAYER = 0x970
 
         # Entity
         ENTITY_DETAILS_PTR = 0x08

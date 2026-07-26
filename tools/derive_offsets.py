@@ -33,6 +33,11 @@ MEM_COMMIT = 0x1000
 PAGE_GUARD = 0x100
 READABLE = {0x02, 0x04, 0x08, 0x20, 0x40, 0x80}
 
+# Chunk large regions so a multi-GB region doesn't allocate GBs in one read
+# (the old <=1GB region cap skipped the big heap where the player entity lives).
+CHUNK = 128 * 1024 * 1024
+CHUNK_OVERLAP = 0x100  # catch byte patterns straddling a chunk boundary
+
 
 class MBI(ctypes.Structure):
     _fields_ = [("BaseAddress", ctypes.c_ulonglong),
@@ -53,7 +58,7 @@ def regions(handle):
             break
         size = mbi.RegionSize
         if (mbi.State == MEM_COMMIT and mbi.Protect in READABLE
-                and not (mbi.Protect & PAGE_GUARD) and 0 < size <= 0x40000000):
+                and not (mbi.Protect & PAGE_GUARD) and 0 < size):
             yield mbi.BaseAddress, size
         addr = mbi.BaseAddress + size
         if size == 0:
@@ -61,12 +66,22 @@ def regions(handle):
 
 
 def each_region(r, handle):
+    """Yield (base, data) chunks for every committed readable region.
+
+    Large regions are read in CHUNK-sized pieces (with a small overlap) so a
+    multi-GB heap region is scanned without allocating it whole in one read.
+    """
     for base, size in regions(handle):
-        try:
-            data = r.pm.read_bytes(base, size)
-        except Exception:
-            continue
-        yield base, data
+        off = 0
+        while off < size:
+            n = min(CHUNK + CHUNK_OVERLAP, size - off)
+            try:
+                data = r.pm.read_bytes(base + off, n)
+            except Exception:
+                data = None
+            if data:
+                yield base + off, data
+            off += CHUNK
 
 
 def refs_in_range(r, handle, lo, hi):
